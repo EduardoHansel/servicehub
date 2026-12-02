@@ -28,7 +28,7 @@ class InfoControllerTest {
     void info_Returns200() throws Exception {
         mockMvc.perform(get("/api/v1/info"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("UP"))
+                .andExpect(jsonPath("$.status").value("OK"))
                 .andExpect(jsonPath("$.version").isNotEmpty())
                 .andExpect(jsonPath("$.message").isNotEmpty());
     }

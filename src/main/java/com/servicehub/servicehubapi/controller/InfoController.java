@@ -27,6 +27,6 @@ public class InfoController {
     @Operation(summary = "Informações da API", description = "Endpoint público que retorna status, versão e mensagem da API.")
     @ApiResponse(responseCode = "200", description = "API disponível")
     public InfoResponseDTO info() {
-        return new InfoResponseDTO("UP", version, "ServiceHub API em operação");
+        return new InfoResponseDTO("OK", version, "ServiceHub API em operação");
     }
 }

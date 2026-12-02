@@ -25,4 +25,7 @@ ENV SERVER_PORT=8080 \
 
 EXPOSE 8080
 
+HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=3 \
+    CMD sh -c "wget --spider -q http://localhost:${SERVER_PORT:-8080}/actuator/health || exit 1"
+
 ENTRYPOINT ["java", "-XX:+UseContainerSupport", "-XX:MaxRAMPercentage=75.0", "-jar", "app.jar"]

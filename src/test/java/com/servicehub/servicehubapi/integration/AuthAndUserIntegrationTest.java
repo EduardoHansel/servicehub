@@ -116,21 +116,26 @@ class AuthAndUserIntegrationTest {
     @Test
     @DisplayName("Contrato - Rotas públicas, X-Request-Id, CORS http://localhost:5173 e paginação máxima 100")
     void publicRoutesTrackingCorsAndPagination() {
-        // Info público com X-Request-Id preservado
+        // Info público com X-Request-Id preservado e status "OK"
         HttpHeaders reqHeaders = new HttpHeaders();
         reqHeaders.set("X-Request-Id", "teste-rastreio-001");
         ResponseEntity<String> infoResp = restTemplate.exchange(
                 "/api/v1/info", HttpMethod.GET, new HttpEntity<>(reqHeaders), String.class);
         assertThat(infoResp.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(infoResp.getHeaders().getFirst("X-Request-Id")).isEqualTo("teste-rastreio-001");
+        assertThat(infoResp.getBody()).contains("\"status\":\"OK\"");
 
-        // Actuator health público
+        // Actuator health e info públicos
         ResponseEntity<String> healthResp = restTemplate.getForEntity("/actuator/health", String.class);
         assertThat(healthResp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(restTemplate.getForEntity("/actuator/info", String.class).getStatusCode())
+                .isEqualTo(HttpStatus.OK);
 
-        // OpenAPI /api-docs público
-        ResponseEntity<String> apiDocsResp = restTemplate.getForEntity("/api-docs", String.class);
-        assertThat(apiDocsResp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        // OpenAPI /api-docs e grupo /api-docs/v1 públicos
+        assertThat(restTemplate.getForEntity("/api-docs", String.class).getStatusCode())
+                .isEqualTo(HttpStatus.OK);
+        assertThat(restTemplate.getForEntity("/api-docs/v1", String.class).getStatusCode())
+                .isEqualTo(HttpStatus.OK);
 
         // Paginação: size=500 deve devolver size=100, nunca erro
         ResponseEntity<String> pageResp = restTemplate.getForEntity("/api/v1/services?page=0&size=500", String.class);

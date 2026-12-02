@@ -86,7 +86,7 @@ public class SecurityConfig {
                                 "/api/v1/reviews/*",
                                 "/api/v1/info"
                         ).permitAll()
-                        .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/**", "/actuator/info").permitAll()
                         .requestMatchers("/actuator/**").hasRole("ADMIN")
                         .requestMatchers(DOCS_PATHS).permitAll()
                         // GraphQL: a autorização é feita nos resolvers/services via @PreAuthorize

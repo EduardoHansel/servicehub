@@ -14,6 +14,7 @@ import com.servicehub.servicehubapi.repository.ServiceRequestRepository;
 import com.servicehub.servicehubapi.repository.UserRepository;
 import com.servicehub.servicehubapi.security.SecurityExpressions;
 import com.servicehub.servicehubapi.security.UserPrincipal;
+import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -34,16 +35,21 @@ import static com.servicehub.servicehubapi.util.InputSanitizer.sanitize;
 @Transactional
 public class ServiceRequestService {
 
+    public static final String TRANSITIONS_METRIC = "servicehub.service_requests.transitions";
+
     private final ServiceRequestRepository serviceRequestRepository;
     private final ServiceRepository serviceRepository;
     private final UserRepository userRepository;
+    private final MeterRegistry meterRegistry;
 
     public ServiceRequestService(ServiceRequestRepository serviceRequestRepository,
                                  ServiceRepository serviceRepository,
-                                 UserRepository userRepository) {
+                                 UserRepository userRepository,
+                                 MeterRegistry meterRegistry) {
         this.serviceRequestRepository = serviceRequestRepository;
         this.serviceRepository = serviceRepository;
         this.userRepository = userRepository;
+        this.meterRegistry = meterRegistry;
     }
 
     /**
@@ -76,7 +82,9 @@ public class ServiceRequestService {
         request.setNotes(sanitize(dto.getNotes()));
         request.setTotalPrice(service.getPrice());
 
-        return new ResponseServiceRequestDTO(serviceRequestRepository.save(request));
+        ServiceRequest saved = serviceRequestRepository.save(request);
+        countTransition(RequestStatus.PENDING);
+        return new ResponseServiceRequestDTO(saved);
     }
 
     /**
@@ -174,7 +182,13 @@ public class ServiceRequestService {
         }
 
         order.setStatus(targetStatus);
-        return new ResponseServiceRequestDTO(serviceRequestRepository.save(order));
+        ServiceRequest saved = serviceRequestRepository.save(order);
+        countTransition(targetStatus);
+        return new ResponseServiceRequestDTO(saved);
+    }
+
+    private void countTransition(RequestStatus to) {
+        meterRegistry.counter(TRANSITIONS_METRIC, "to", to.name()).increment();
     }
 
     private static InvalidStatusTransitionException invalidTransition(RequestStatus current, RequestStatus target) {

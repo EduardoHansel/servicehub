@@ -14,12 +14,15 @@ import com.servicehub.servicehubapi.repository.ServiceRepository;
 import com.servicehub.servicehubapi.repository.ServiceRequestRepository;
 import com.servicehub.servicehubapi.repository.UserRepository;
 import com.servicehub.servicehubapi.security.UserPrincipal;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -51,6 +54,9 @@ class ServiceRequestServiceTest {
 
     @Mock
     private UserRepository userRepository;
+
+    @Spy
+    private MeterRegistry meterRegistry = new SimpleMeterRegistry();
 
     @InjectMocks
     private ServiceRequestService serviceRequestService;
@@ -169,6 +175,8 @@ class ServiceRequestServiceTest {
 
         ResponseServiceRequestDTO completed = serviceRequestService.updateStatus(31L, RequestStatus.COMPLETED, providerPrincipal);
         assertThat(completed.getStatus()).isEqualTo(RequestStatus.COMPLETED);
+        assertThat(meterRegistry.get(ServiceRequestService.TRANSITIONS_METRIC).tag("to", "COMPLETED").counter().count())
+                .isEqualTo(1.0);
     }
 
     @Test

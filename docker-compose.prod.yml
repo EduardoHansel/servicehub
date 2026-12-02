@@ -10,6 +10,8 @@ services:
 
   api:
     restart: always
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?Defina JWT_SECRET em producao}
     deploy:
       resources:
         limits:

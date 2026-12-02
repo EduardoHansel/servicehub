@@ -326,6 +326,16 @@ class BusinessRulesIntegrationTest {
                 .getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(restTemplate.getForEntity("/api/v1/services/" + service.getId() + "/reviews", String.class)
                 .getBody()).contains("Excelente!");
+
+        // Observabilidade (Aula 15): métrica de negócio no /actuator/prometheus visível só para ADMIN
+        assertThat(restTemplate.exchange("/actuator/prometheus", HttpMethod.GET,
+                authEntity(null, cToken), String.class).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        ResponseEntity<String> promResp = restTemplate.exchange(
+                "/actuator/prometheus", HttpMethod.GET, authEntity(null, adminToken), String.class);
+        assertThat(promResp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(promResp.getBody())
+                .contains("servicehub_service_requests_transitions_total")
+                .contains("to=\"COMPLETED\"");
     }
 
     @Test

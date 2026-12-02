@@ -8,6 +8,7 @@ import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.info.License;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
+import org.springdoc.core.models.GroupedOpenApi;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -33,8 +34,8 @@ public class OpenApiConfig {
                         )
                 )
                 .externalDocs(new ExternalDocumentation()
-                        .description("Especificação OpenAPI JSON")
-                        .url("/api-docs")
+                        .description("Especificação OpenAPI JSON (grupo v1)")
+                        .url("/api-docs/v1")
                 )
                 .addSecurityItem(new SecurityRequirement().addList(securitySchemeName))
                 .components(new Components()
@@ -46,5 +47,16 @@ public class OpenApiConfig {
                                         .bearerFormat("JWT")
                         )
                 );
+    }
+
+    /**
+     * Publica o contrato da versão v1 em {@code /api-docs/v1} (Aula 14).
+     */
+    @Bean
+    public GroupedOpenApi v1ApiGroup() {
+        return GroupedOpenApi.builder()
+                .group("v1")
+                .pathsToMatch("/api/v1/**")
+                .build();
     }
 }
