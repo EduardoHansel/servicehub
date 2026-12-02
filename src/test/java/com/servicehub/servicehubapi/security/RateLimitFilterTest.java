@@ -45,33 +45,32 @@ class RateLimitFilterTest {
     }
 
     @Test
-    @DisplayName("Deve retornar HTTP 429 com header Retry-After quando limite for excedido")
+    @DisplayName("Deve retornar HTTP 429 em ProblemDetail com Retry-After quando limite de login for excedido")
     void blocksRequestsExceedingLimit() throws ServletException, IOException {
         String ip = "192.168.1.200";
 
-        // Consome os 2 tokens disponíveis para /api/auth/login
         for (int i = 0; i < 2; i++) {
-            MockHttpServletRequest req = new MockHttpServletRequest("POST", "/api/auth/login");
+            MockHttpServletRequest req = new MockHttpServletRequest("POST", "/api/v1/auth/login");
             req.setRemoteAddr(ip);
             filter.doFilter(req, new MockHttpServletResponse(), new MockFilterChain());
         }
 
-        // 3ª requisição deve ser bloqueada
-        MockHttpServletRequest reqBlocked = new MockHttpServletRequest("POST", "/api/auth/login");
+        MockHttpServletRequest reqBlocked = new MockHttpServletRequest("POST", "/api/v1/auth/login");
         reqBlocked.setRemoteAddr(ip);
         MockHttpServletResponse resBlocked = new MockHttpServletResponse();
 
         filter.doFilter(reqBlocked, resBlocked, new MockFilterChain());
 
         assertThat(resBlocked.getStatus()).isEqualTo(429);
+        assertThat(resBlocked.getContentType()).startsWith("application/problem+json");
         assertThat(resBlocked.getHeader("Retry-After")).isNotNull();
-        assertThat(resBlocked.getContentAsString()).contains("Muitas requisições");
+        assertThat(resBlocked.getContentAsString()).contains("urn:servicehub:problem:too-many-requests");
     }
 
     @Test
     @DisplayName("Não deve filtrar rotas que não sejam da API")
     void ignoresNonApiRoutes() throws ServletException, IOException {
-        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/swagger-ui/index.html");
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/docs");
         MockHttpServletResponse response = new MockHttpServletResponse();
         FilterChain chain = new MockFilterChain();
 

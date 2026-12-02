@@ -8,7 +8,9 @@ package com.servicehub.servicehubapi.security;
 public final class SecurityExpressions {
 
     public static final String ADMIN = "hasRole('ADMIN')";
+    public static final String PROVIDER = "hasRole('PROVIDER')";
     public static final String ADMIN_OR_PROVIDER = "hasAnyRole('ADMIN', 'PROVIDER')";
+    public static final String CLIENT_OR_PROVIDER = "hasAnyRole('CLIENT', 'PROVIDER')";
     public static final String AUTHENTICATED = "isAuthenticated()";
     public static final String ADMIN_OR_SELF = "hasRole('ADMIN') or (isAuthenticated() and #id == principal.id)";
 

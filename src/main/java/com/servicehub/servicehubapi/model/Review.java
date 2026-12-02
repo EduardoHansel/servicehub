@@ -1,5 +1,6 @@
 package com.servicehub.servicehubapi.model;
 
+import com.servicehub.servicehubapi.util.TimeUtils;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -36,6 +37,6 @@ public class Review {
 
     @PrePersist
     protected void onCreate() {
-        this.createdAt = LocalDateTime.now();
+        this.createdAt = TimeUtils.now();
     }
 }

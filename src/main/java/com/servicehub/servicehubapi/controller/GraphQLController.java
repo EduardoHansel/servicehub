@@ -33,7 +33,7 @@ public class GraphQLController {
 
     @QueryMapping
     public List<ResponseUserDTO> users(@Argument int page, @Argument int size) {
-        return userService.findAll(PageRequest.of(page, Math.min(size, 50))).getContent();
+        return userService.findAll(PageRequest.of(page, Math.min(size, 100))).getContent();
     }
 
     @QueryMapping
@@ -43,12 +43,12 @@ public class GraphQLController {
 
     @QueryMapping
     public List<ResponseServiceDTO> services(@Argument int page, @Argument int size) {
-        return serviceService.findAll(PageRequest.of(page, Math.min(size, 50))).getContent();
+        return serviceService.findAll(PageRequest.of(page, Math.min(size, 100))).getContent();
     }
 
     @QueryMapping
-    public ResponseServiceDTO serviceById(@Argument Long id) {
-        return serviceService.findById(id);
+    public ResponseServiceDTO serviceById(@Argument Long id, @AuthenticationPrincipal UserPrincipal actor) {
+        return serviceService.findById(id, actor);
     }
 
     @MutationMapping
@@ -77,9 +77,6 @@ public class GraphQLController {
             dto.setPrice(BigDecimal.valueOf(n.doubleValue()));
         }
         dto.setCategory(Service_.ServiceCategory.valueOf((String) input.get("category")));
-        if (input.get("provider") != null) {
-            dto.setProvider(Long.valueOf(input.get("provider").toString()));
-        }
         return serviceService.createService(dto, actor);
     }
 }

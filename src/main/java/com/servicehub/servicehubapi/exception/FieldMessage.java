@@ -8,6 +8,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class FieldMessage {
-    private String fieldName;
+    private String field;
     private String message;
 }

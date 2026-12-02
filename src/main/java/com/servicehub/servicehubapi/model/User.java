@@ -1,6 +1,7 @@
 package com.servicehub.servicehubapi.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.servicehub.servicehubapi.util.TimeUtils;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.ToString;
@@ -30,7 +31,7 @@ public class User {
     @Column(nullable = false, length = 20)
     private Role role = Role.CLIENT;
 
-    @Column(nullable = false, length = 20)
+    @Column(length = 20)
     private String phone;
 
     @Column(columnDefinition = "TEXT")
@@ -39,24 +40,24 @@ public class User {
     @Column(name = "avatar_url", length = 500)
     private String avatarUrl;
 
-    @Column(name = "is_active")
+    @Column(name = "is_active", nullable = false)
     private Boolean active = true;
 
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 
-    @Column(name = "updated_at", updatable = false)
+    @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
     @PrePersist
     protected void onCreate(){
-        this.createdAt = LocalDateTime.now();
-        this.updatedAt = LocalDateTime.now();
-
+        LocalDateTime now = TimeUtils.now();
+        this.createdAt = now;
+        this.updatedAt = now;
     }
 
     @PreUpdate
     protected void onUpdate() {
-        this.updatedAt = LocalDateTime.now();
+        this.updatedAt = TimeUtils.now();
     }
 }

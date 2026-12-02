@@ -1,5 +1,8 @@
 package com.servicehub.servicehubapi.integration;
 
+import com.servicehub.servicehubapi.repository.ReviewRepository;
+import com.servicehub.servicehubapi.repository.ServiceRepository;
+import com.servicehub.servicehubapi.repository.ServiceRequestRepository;
 import com.servicehub.servicehubapi.repository.UserRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -17,13 +20,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Teste de integração com Testcontainers provisionando um PostgreSQL 15 real
- * (Semana 10 do relatório).
- * É habilitado automaticamente sempre que o daemon do Docker estiver em execução.
+ * executando todas as migrações Flyway (V1..V6) e validando entidades com ddl-auto=validate.
  */
 @SpringBootTest
 @Testcontainers
 @EnabledIf("isDockerAvailable")
-@DisplayName("Testes de Integração com Testcontainers (PostgreSQL 15)")
+@DisplayName("Testes de Integração com Testcontainers (PostgreSQL 15 + Flyway)")
 class PostgreSqlTestcontainersTest {
 
     @Container
@@ -40,18 +42,29 @@ class PostgreSqlTestcontainersTest {
         registry.add("spring.datasource.password", postgres::getPassword);
         registry.add("spring.datasource.driver-class-name", () -> "org.postgresql.Driver");
         registry.add("spring.jpa.database-platform", () -> "org.hibernate.dialect.PostgreSQLDialect");
-        registry.add("spring.jpa.hibernate.ddl-auto", () -> "create-drop");
-        registry.add("spring.flyway.enabled", () -> "false");
+        registry.add("spring.jpa.hibernate.ddl-auto", () -> "validate");
+        registry.add("spring.flyway.enabled", () -> "true");
     }
 
     @Autowired
     private UserRepository userRepository;
 
+    @Autowired
+    private ServiceRepository serviceRepository;
+
+    @Autowired
+    private ServiceRequestRepository serviceRequestRepository;
+
+    @Autowired
+    private ReviewRepository reviewRepository;
+
     @Test
-    @DisplayName("Deve conectar ao PostgreSQL em container e executar operações de repositório")
-    void testPostgreSqlConnection() {
-        assertThat(userRepository).isNotNull();
+    @DisplayName("Deve aplicar migrações Flyway V1..V6 e validar schema JPA no PostgreSQL 15")
+    void testPostgreSqlConnectionAndFlywayValidation() {
         assertThat(userRepository.count()).isNotNegative();
+        assertThat(serviceRepository.count()).isNotNegative();
+        assertThat(serviceRequestRepository.count()).isNotNegative();
+        assertThat(reviewRepository.count()).isNotNegative();
     }
 
     static boolean isDockerAvailable() {

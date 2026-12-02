@@ -1,5 +1,6 @@
 package com.servicehub.servicehubapi.model;
 
+import com.servicehub.servicehubapi.util.TimeUtils;
 import jakarta.persistence.*;
 import lombok.Data;
 import java.math.BigDecimal;
@@ -43,13 +44,14 @@ public class ServiceRequest {
 
     @PrePersist
     protected void onCreate() {
-        this.createdAt = LocalDateTime.now();
-        this.updatedAt = LocalDateTime.now();
+        LocalDateTime now = TimeUtils.now();
+        this.createdAt = now;
+        this.updatedAt = now;
     }
 
     @PreUpdate
     protected void onUpdate() {
-        this.updatedAt = LocalDateTime.now();
+        this.updatedAt = TimeUtils.now();
     }
 
     public enum RequestStatus {

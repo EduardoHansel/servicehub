@@ -52,7 +52,7 @@ class GraphQLControllerTest {
         u.setId(1L);
         u.setFullName("User Teste");
         u.setEmail("test@test.com");
-        u.setRole(Role.CLIENT);
+        u.setRole(Role.PROVIDER);
         sampleUser = new ResponseUserDTO(u);
 
         Service_ s = new Service_();
@@ -60,11 +60,11 @@ class GraphQLControllerTest {
         s.setTitle("Serviço GraphQL");
         s.setDescription("Desc");
         s.setPrice(new BigDecimal("120.00"));
-        s.setCategory(Service_.ServiceCategory.SERVIÇO_1);
+        s.setCategory(Service_.ServiceCategory.ELETRICA);
         s.setProvider(u);
         sampleService = new ResponseServiceDTO(s);
 
-        actor = UserPrincipal.fromToken(1L, "test@test.com", Role.CLIENT);
+        actor = UserPrincipal.fromToken(1L, "test@test.com", Role.PROVIDER);
     }
 
     @Test
@@ -103,9 +103,9 @@ class GraphQLControllerTest {
     @Test
     @DisplayName("Query serviceById - Deve retornar serviço por ID")
     void serviceByIdQuery() {
-        when(serviceService.findById(10L)).thenReturn(sampleService);
+        when(serviceService.findById(10L, actor)).thenReturn(sampleService);
 
-        ResponseServiceDTO result = graphQLController.serviceById(10L);
+        ResponseServiceDTO result = graphQLController.serviceById(10L, actor);
 
         assertThat(result).isNotNull();
         assertThat(result.getId()).isEqualTo(10L);
@@ -117,7 +117,7 @@ class GraphQLControllerTest {
         Map<String, Object> input = Map.of(
                 "fullName", "Novo Usuário",
                 "email", "novo@teste.com",
-                "password", "senha123",
+                "password", "Senha123",
                 "role", "CLIENT"
         );
         when(userService.createUser(any(CreateUserDTO.class))).thenReturn(sampleUser);
@@ -135,8 +135,7 @@ class GraphQLControllerTest {
                 "title", "Novo Serviço",
                 "description", "Nova descrição",
                 "price", 150.0,
-                "category", "SERVIÇO_1",
-                "provider", 1L
+                "category", "ELETRICA"
         );
         when(serviceService.createService(any(CreateServiceDTO.class), eq(actor))).thenReturn(sampleService);
 

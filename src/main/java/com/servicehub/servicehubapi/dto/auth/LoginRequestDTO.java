@@ -18,4 +18,7 @@ public record LoginRequestDTO(
         @Size(max = 72)
         String password
 ) {
+    public LoginRequestDTO {
+        email = email == null ? null : email.strip();
+    }
 }

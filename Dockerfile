@@ -10,6 +10,7 @@ RUN chmod +x ./mvnw && ./mvnw dependency:go-offline -B || true
 COPY src src
 RUN ./mvnw clean package -DskipTests -B
 
+# Etapa 2: Runtime enxuto com usuário não-root
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 
@@ -19,7 +20,8 @@ USER appuser:appgroup
 COPY --from=builder /app/target/*.jar app.jar
 
 ENV SERVER_PORT=8080 \
-    SPRING_PROFILES_ACTIVE=prod
+    SPRING_PROFILES_ACTIVE=prod \
+    TZ=America/Sao_Paulo
 
 EXPOSE 8080
 

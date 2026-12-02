@@ -1,5 +1,6 @@
 package com.servicehub.servicehubapi.security;
 
+import com.servicehub.servicehubapi.repository.UserRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -14,21 +15,20 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 
 /**
- * Lê o header {@code Authorization: Bearer <token>}, valida o JWT e popula o
- * {@link SecurityContextHolder}. Tokens ausentes/inválidos não interrompem a cadeia:
- * a requisição segue anônima e as regras de autorização decidem (401/403).
- * <p>
- * Não é anotado com {@code @Component} para não ser registrado duas vezes
- * (no container Servlet e na cadeia do Spring Security).
+ * Lê o header {@code Authorization: Bearer <token>}, valida o JWT e confere no banco
+ * se o usuário permanece ativo (RN11). Usuários inativos ou removidos não são
+ * autenticados, resultando em HTTP 401 nas rotas protegidas.
  */
 public class JwtAuthFilter extends OncePerRequestFilter {
 
     private static final String BEARER_PREFIX = "Bearer ";
 
     private final JwtService jwtService;
+    private final UserRepository userRepository;
 
-    public JwtAuthFilter(JwtService jwtService) {
+    public JwtAuthFilter(JwtService jwtService, UserRepository userRepository) {
         this.jwtService = jwtService;
+        this.userRepository = userRepository;
     }
 
     @Override
@@ -41,6 +41,9 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 && SecurityContextHolder.getContext().getAuthentication() == null) {
 
             jwtService.parseToken(header.substring(BEARER_PREFIX.length()).trim())
+                    .flatMap(tokenPrincipal -> userRepository.findById(tokenPrincipal.id())
+                            .filter(user -> Boolean.TRUE.equals(user.getActive()))
+                            .map(user -> UserPrincipal.fromToken(user.getId(), user.getEmail(), user.getRole())))
                     .ifPresent(principal -> {
                         var authentication = UsernamePasswordAuthenticationToken.authenticated(
                                 principal, null, principal.getAuthorities());

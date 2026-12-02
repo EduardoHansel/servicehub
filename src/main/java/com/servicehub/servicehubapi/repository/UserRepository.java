@@ -1,5 +1,6 @@
 package com.servicehub.servicehubapi.repository;
 
+import com.servicehub.servicehubapi.model.Role;
 import com.servicehub.servicehubapi.model.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -12,6 +13,10 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByEmail(String email);
 
     Boolean existsByEmail(String email);
+
+    boolean existsByRole(Role role);
+
+    long countByRoleAndActiveTrue(Role role);
 
     /**
      * Consulta parametrizada (Prepared Statement) - o e-mail nunca é concatenado na query,

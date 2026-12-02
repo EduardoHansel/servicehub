@@ -1,7 +1,7 @@
 type Query {
-    users(page: Int = 0, size: Int = 10): [UserResponse!]!
+    users(page: Int = 0, size: Int = 20): [UserResponse!]!
     userById(id: ID!): UserResponse
-    services(page: Int = 0, size: Int = 10): [ServiceResponse!]!
+    services(page: Int = 0, size: Int = 20): [ServiceResponse!]!
     serviceById(id: ID!): ServiceResponse
 }
 
@@ -14,22 +14,26 @@ type UserResponse {
     id: ID!
     fullName: String!
     email: String!
+    role: String
     phone: String
     bio: String
     avatarUrl: String
     active: Boolean
-    role: String
+    createdAt: String
+    updatedAt: String
 }
 
 type ServiceResponse {
     id: ID!
     title: String!
-    description: String!
+    description: String
     price: Float!
     category: String!
-    provider: UserResponse!
     active: Boolean
+    providerId: ID!
+    providerName: String!
     createdAt: String
+    updatedAt: String
 }
 
 input CreateUserInput {
@@ -39,13 +43,12 @@ input CreateUserInput {
     phone: String
     bio: String
     avatarUrl: String
-    role: String
+    role: String!
 }
 
 input CreateServiceInput {
     title: String!
-    description: String!
+    description: String
     price: Float!
     category: String!
-    provider: ID
 }

@@ -1,5 +1,6 @@
 package com.servicehub.servicehubapi.model;
 
+import com.servicehub.servicehubapi.util.TimeUtils;
 import jakarta.persistence.*;
 import lombok.Data;
 import java.math.BigDecimal;
@@ -24,27 +25,56 @@ public class Service_ {
     private BigDecimal price;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(nullable = false, length = 50)
     private ServiceCategory category;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "provider_id", nullable = false)
     private User provider;
 
-    @Column(name = "is_active")
+    @Column(name = "is_active", nullable = false)
     private Boolean active = true;
 
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
+
     @PrePersist
     protected void onCreate() {
-        createdAt = LocalDateTime.now();
+        LocalDateTime now = TimeUtils.now();
+        this.createdAt = now;
+        this.updatedAt = now;
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        this.updatedAt = TimeUtils.now();
     }
 
     public enum ServiceCategory {
-        SERVIÇO_1,
-        SERVIÇO_2
+        ELETRICA,
+        HIDRAULICA,
+        LIMPEZA,
+        JARDINAGEM,
+        PINTURA,
+        MARCENARIA,
+        REFORMAS,
+        MANUTENCAO,
+        CLIMATIZACAO,
+        CHAVEIRO,
+        DEDETIZACAO,
+        TI_SUPORTE,
+        DESIGN,
+        MARKETING,
+        FOTOGRAFIA,
+        AULAS,
+        SAUDE,
+        ESTETICA,
+        TRANSPORTE,
+        EVENTOS,
+        OUTROS
     }
 }
 

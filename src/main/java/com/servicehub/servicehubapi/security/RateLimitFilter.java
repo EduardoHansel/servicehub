@@ -19,7 +19,7 @@ import java.util.concurrent.TimeUnit;
 /**
  * Rate limiting por IP com Bucket4j (algoritmo Token Bucket).
  * <ul>
- *   <li>{@code POST /api/auth/login}: limite restrito contra força bruta (OWASP API2);</li>
+ *   <li>{@code POST /api/v1/auth/login}: limite restrito contra força bruta (OWASP API2);</li>
  *   <li>demais rotas {@code /api/**} e {@code /graphql}: limite geral contra consumo
  *       irrestrito de recursos (OWASP API4).</li>
  * </ul>
@@ -28,7 +28,7 @@ import java.util.concurrent.TimeUnit;
  */
 public class RateLimitFilter extends OncePerRequestFilter {
 
-    static final String LOGIN_PATH = "/api/auth/login";
+    static final String LOGIN_PATH = "/api/v1/auth/login";
 
     private final RateLimitProperties properties;
     private final JsonErrorResponseWriter errorWriter;

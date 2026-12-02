@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @DisplayName("Testes Unitários - JwtService")
 class JwtServiceTest {
@@ -17,11 +18,11 @@ class JwtServiceTest {
 
     @BeforeEach
     void setUp() {
-        jwtService = new JwtService(validSecret, 3600000L, "servicehub-test");
+        jwtService = new JwtService(validSecret, 86400000L, "servicehub-test");
     }
 
     @Test
-    @DisplayName("Deve gerar token JWT e fazer parse com sucesso")
+    @DisplayName("Deve gerar token JWT com claims sub, uid e roles e fazer parse com sucesso")
     void generateAndParseToken_Success() {
         UserPrincipal principal = UserPrincipal.fromToken(10L, "user@test.com", Role.PROVIDER);
 
@@ -35,7 +36,16 @@ class JwtServiceTest {
         assertThat(parsed.id()).isEqualTo(10L);
         assertThat(parsed.email()).isEqualTo("user@test.com");
         assertThat(parsed.role()).isEqualTo(Role.PROVIDER);
-        assertThat(jwtService.getExpirationSeconds()).isEqualTo(3600L);
+        assertThat(jwtService.getExpirationSeconds()).isEqualTo(86400L);
+    }
+
+    @Test
+    @DisplayName("Deve falhar ao iniciar sem JWT_SECRET ou com chave menor que 32 bytes")
+    void rejectMissingOrShortSecret() {
+        assertThatThrownBy(() -> new JwtService("", 86400000L, "servicehub-test"))
+                .isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> new JwtService("segredo-curto", 86400000L, "servicehub-test"))
+                .isInstanceOf(IllegalStateException.class);
     }
 
     @Test

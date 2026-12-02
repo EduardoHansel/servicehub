@@ -1,5 +1,6 @@
 package com.servicehub.servicehubapi.config;
 
+import com.servicehub.servicehubapi.repository.UserRepository;
 import com.servicehub.servicehubapi.security.JsonErrorResponseWriter;
 import com.servicehub.servicehubapi.security.JwtAuthFilter;
 import com.servicehub.servicehubapi.security.JwtService;
@@ -33,7 +34,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Configuração central de segurança (Semanas 08 e 09).
+ * Configuração central de segurança (Semanas 08 e 09 / Mapa Seção 10).
  * <ul>
  *   <li>API 100% stateless: sem sessão HTTP, autenticação via JWT ({@link JwtAuthFilter});</li>
  *   <li>Senhas com BCrypt (hashes SHA-256 legados são aceitos e migrados no login);</li>
@@ -47,19 +48,22 @@ import java.util.Map;
 @EnableConfigurationProperties(RateLimitProperties.class)
 public class SecurityConfig {
 
-    private static final String[] DOCS_PATHS = {"/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html"};
+    private static final String[] DOCS_PATHS = {
+            "/docs", "/docs/**", "/api-docs", "/api-docs/**",
+            "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html"
+    };
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http,
                                                    JwtService jwtService,
+                                                   UserRepository userRepository,
                                                    RateLimitProperties rateLimitProperties,
                                                    JsonErrorResponseWriter errorWriter) throws Exception {
 
-        JwtAuthFilter jwtAuthFilter = new JwtAuthFilter(jwtService);
+        JwtAuthFilter jwtAuthFilter = new JwtAuthFilter(jwtService, userRepository);
         RateLimitFilter rateLimitFilter = new RateLimitFilter(rateLimitProperties, errorWriter);
 
         http
-                // Token trafega no header Authorization (não em cookie) -> CSRF não se aplica
                 .csrf(csrf -> csrf.disable())
                 .cors(cors -> {})
                 .httpBasic(httpBasic -> httpBasic.disable())
@@ -74,8 +78,16 @@ public class SecurityConfig {
                                 HttpStatus.FORBIDDEN, "Acesso negado",
                                 "Você não tem permissão para acessar este recurso.")))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/v1/users").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/register", "/api/v1/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.GET,
+                                "/api/v1/services",
+                                "/api/v1/services/*",
+                                "/api/v1/services/*/reviews",
+                                "/api/v1/reviews/*",
+                                "/api/v1/info"
+                        ).permitAll()
+                        .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/**").permitAll()
+                        .requestMatchers("/actuator/**").hasRole("ADMIN")
                         .requestMatchers(DOCS_PATHS).permitAll()
                         // GraphQL: a autorização é feita nos resolvers/services via @PreAuthorize
                         .requestMatchers("/graphql", "/graphiql", "/graphiql/**").permitAll()
@@ -113,22 +125,21 @@ public class SecurityConfig {
 
     /**
      * CORS explícito: apenas as origens configuradas em {@code app.cors.allowed-origins},
-     * sem wildcard e sem credenciais (o JWT vai no header, não em cookies).
+     * incluindo {@code http://localhost:5173}, sem wildcard com credenciais.
      */
     @Bean
     public CorsConfigurationSource corsConfigurationSource(
             @Value("${app.cors.allowed-origins}") List<String> allowedOrigins) {
         CorsConfiguration config = new CorsConfiguration();
         config.setAllowedOrigins(allowedOrigins);
-        config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("Authorization", "Content-Type"));
-        config.setExposedHeaders(List.of("X-Rate-Limit-Remaining", "Retry-After"));
+        config.setExposedHeaders(List.of("Location", "X-Request-Id", "X-Rate-Limit-Remaining", "Retry-After"));
         config.setAllowCredentials(false);
         config.setMaxAge(3600L);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/api/**", config);
-        source.registerCorsConfiguration("/graphql", config);
+        source.registerCorsConfiguration("/**", config);
         return source;
     }
 }
